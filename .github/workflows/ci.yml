@@ -1,0 +1,27 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  terraform:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v7
+      - uses: hashicorp/setup-terraform@v3
+        with:
+          terraform_version: "1.9.8"
+      - run: terraform fmt -recursive -check
+      - name: Validate the example
+        working-directory: examples/basic
+        run: terraform init -backend=false && terraform validate
+      - name: Plan-only tests with a mocked provider
+        working-directory: modules/ecs-service
+        run: terraform init -backend=false && terraform test

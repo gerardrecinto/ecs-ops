@@ -1,0 +1,23 @@
+<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ecs-ops</title>
+<style>body{font:16px/1.55 system-ui,sans-serif;max-width:46rem;margin:3rem auto;padding:0 1rem;color:#1b1f24}
+code,pre{background:#f3f4f6;border-radius:4px}pre{padding:1rem;overflow:auto}code{padding:.1rem .3rem}a{color:#0b5cad}</style></head>
+<body>
+<h1>ecs-ops</h1>
+<p>A Terraform module for an ECS Fargate service behind an HTTPS load balancer. A bad deploy rolls itself back, tasks stay private, secrets are injected at start, and the service scales on CPU. Checked in CI with plan-only tests that need no AWS account.</p>
+<pre>git clone https://github.com/gerardrecinto/ecs-ops
+cd ecs-ops/modules/ecs-service
+terraform init -backend=false && terraform test</pre>
+<h2>What the module sets up</h2>
+<ul>
+<li><b>Deploys:</b> circuit breaker with rollback, never below full capacity (100% minimum healthy, 200% maximum)</li>
+<li><b>Network:</b> tasks in private subnets, reachable only from the load balancer, HTTP redirects to HTTPS</li>
+<li><b>Images:</b> ECR with immutable tags, scan on push, keep the last 30</li>
+<li><b>Secrets:</b> Secrets Manager ARNs injected at task start; the execution role reads only those</li>
+<li><b>Scaling:</b> target tracking on CPU, 2 to 6 tasks by default</li>
+<li><b>Alarms:</b> target 5xx, unhealthy targets, running tasks below desired</li>
+</ul>
+<p>Not applied to a live AWS account. See the README for what was and was not checked.</p>
+<p><a href="https://github.com/gerardrecinto/ecs-ops">Source on GitHub</a></p>
+</body></html>
